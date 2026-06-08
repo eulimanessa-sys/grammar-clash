@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Grammar Clash — Equipe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0f1e; --surface:#111827; --surface2:#1a2332;
+  --blue:#2563eb; --blue-light:#3b82f6; --blue-bg:#1e3a5f;
+  --red:#b91c1c; --red-light:#ef4444; --red-bg:#450a0a;
+  --green:#059669; --green-light:#10b981; --green-bg:#022c22;
+  --gold:#d97706; --gold-light:#fbbf24;
+  --text:#f1f5f9; --muted:#64748b; --coin:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.container{max-width:480px;margin:0 auto;padding:0 12px;}
+
+/* HEADER */
+header{text-align:center;padding:16px 12px 10px;border-bottom:1px solid #ffffff10;}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;background:linear-gradient(135deg,#f1f5f9,#d97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.team-name-header{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--gold-light);margin-top:2px;}
+.status-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;}
+.dot{width:7px;height:7px;border-radius:50%;}
+.dot.online{background:#22c55e;box-shadow:0 0 5px #22c55e;}
+.dot.offline{background:var(--muted);}
+.status-txt{font-size:0.65rem;color:var(--muted);letter-spacing:1px;}
+
+/* SCREENS */
+.screen{display:none;}.screen.active{display:block;}
+
+/* JOIN */
+.join-box{background:var(--surface);border:1px solid #ffffff10;border-radius:16px;padding:24px;margin:24px auto;max-width:340px;}
+.join-box h2{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--gold-light);margin-bottom:16px;text-align:center;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.fg input, .fg select{width:100%;background:var(--surface2);border:1px solid #ffffff15;border-radius:8px;padding:10px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:1rem;outline:none;text-transform:uppercase;}
+.fg input:focus,.fg select:focus{border-color:var(--blue-light);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:12px 20px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s;width:100%;}
+.btn.gold{background:var(--gold);color:#fff;}.btn.gold:hover{background:var(--gold-light);}
+.btn.blue{background:var(--blue);color:#fff;}
+.btn.red{background:var(--red);color:#fff;}
+.btn.ghost{background:transparent;border:1px solid #ffffff20;color:var(--muted);}
+.btn.sm{padding:7px 14px;font-size:0.78rem;border-radius:8px;width:auto;}
+
+/* GAME LAYOUT */
+.game-wrap{padding:12px 0 60px;}
+
+/* LOCKED SCREEN */
+.locked-screen{display:none;position:fixed;inset:0;background:#000000ee;z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:24px;}
+.locked-screen.show{display:flex;}
+.lock-icon{font-size:4rem;}
+.lock-msg{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:var(--red-light);}
+.lock-sub{font-size:0.85rem;color:var(--muted);}
+
+/* TURN BANNER */
+.turn-banner{border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.turn-banner.my-turn{background:linear-gradient(135deg,#1a2200,#3a2a00);border:1px solid var(--gold)44;}
+.turn-banner.other-turn{background:var(--surface);border:1px solid #ffffff10;}
+.turn-label{font-size:0.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.turn-value{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold-light);letter-spacing:1px;}
+.turn-badge{font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:20px;}
+.turn-badge.yes{background:var(--gold);color:#000;}
+.turn-badge.no{background:var(--surface2);color:var(--muted);}
+
+/* COINS */
+.coins-bar{background:var(--surface);border:1px solid #ffffff10;border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.coins-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--coin);line-height:1;}
+.coins-lbl{font-size:0.6rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* MODE BANNER */
+.mode-banner{border-radius:10px;padding:8px 14px;margin-bottom:10px;text-align:center;}
+.mode-banner.normal{background:var(--blue-bg);border:1px solid var(--blue)33;color:var(--blue-light);}
+.mode-banner.prison{background:var(--red-bg);border:1px solid var(--red)33;color:var(--red-light);}
+.mode-banner.challenge{background:#3a2a00;border:1px solid var(--gold)33;color:var(--gold-light);}
+.mode-banner .mode-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;}
+.mode-banner .mode-sub{font-size:0.7rem;opacity:0.8;margin-top:2px;}
+
+/* HAND */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:0.9rem;letter-spacing:2px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.hand-tabs{display:flex;gap:6px;margin-bottom:10px;}
+.tab{flex:1;padding:7px 4px;border-radius:8px;text-align:center;font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid transparent;transition:all 0.2s;}
+.tab.NP{background:var(--blue-bg);color:var(--blue-light);}
+.tab.NP.active{border-color:var(--blue-light);}
+.tab.VP{background:var(--red-bg);color:var(--red-light);}
+.tab.VP.active{border-color:var(--red-light);}
+.tab.CP{background:var(--green-bg);color:var(--green-light);}
+.tab.CP.active{border-color:var(--green-light);}
+.tab.ALL{background:var(--surface2);color:var(--muted);}
+.tab.ALL.active{border-color:#ffffff40;color:var(--text);}
+
+.hand-cards{display:flex;flex-direction:column;gap:6px;}
+.card-item{background:var(--surface);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;}
+.card-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.card-item.NP::before{background:var(--blue-light);}
+.card-item.VP::before{background:var(--red-light);}
+.card-item.CP::before{background:var(--green-light);}
+.card-item:active{transform:scale(0.98);}
+.card-item.selected{border-color:var(--gold);background:#1f2a10;}
+.card-item.selected::after{content:'✓ SELECIONADA';position:absolute;top:8px;right:8px;font-size:0.6rem;font-weight:800;color:var(--gold-light);letter-spacing:1px;}
+.card-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.type-pill{font-size:0.6rem;font-weight:800;padding:2px 8px;border-radius:20px;letter-spacing:0.5px;flex-shrink:0;}
+.type-pill.NP{background:var(--blue-bg);color:var(--blue-light);}
+.type-pill.VP{background:var(--red-bg);color:var(--red-light);}
+.type-pill.CP{background:var(--green-bg);color:var(--green-light);}
+.card-text{font-size:0.88rem;font-weight:700;color:var(--text);flex:1;line-height:1.2;}
+.card-score{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold-light);flex-shrink:0;}
+.card-detail{font-size:0.7rem;color:var(--muted);margin-top:2px;line-height:1.3;}
+
+.empty-hand{text-align:center;padding:30px;color:var(--muted);font-size:0.85rem;}
+
+/* PLAY BUTTON */
+.play-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid #ffffff10;padding:10px 16px;display:flex;gap:8px;z-index:50;}
+.play-btn{flex:1;background:var(--gold);color:#000;border:none;border-radius:10px;padding:13px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:800;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.play-btn:hover{background:var(--gold-light);}
+.play-btn:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed;}
+.discard-btn-bar{background:var(--red-bg);color:var(--red-light);border:1px solid var(--red)33;border-radius:10px;padding:13px 16px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;}
+.discard-btn-bar:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* CHALLENGE BUILD */
+.challenge-build{background:var(--surface);border:1px solid var(--gold)33;border-radius:12px;padding:14px;margin-bottom:10px;}
+.challenge-build h3{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--gold-light);margin-bottom:8px;}
+.sentence-preview{background:var(--surface2);border-radius:8px;padding:10px 12px;min-height:44px;font-size:0.88rem;color:var(--text);line-height:1.4;margin-bottom:8px;font-style:italic;}
+.selected-cards-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.tag{font-size:0.65rem;font-weight:700;padding:3px 8px;border-radius:20px;cursor:pointer;}
+.tag.NP{background:var(--blue-bg);color:var(--blue-light);}
+.tag.VP{background:var(--red-bg);color:var(--red-light);}
+.tag.CP{background:var(--green-bg);color:var(--green-light);}
+.send-challenge-btn{width:100%;background:var(--gold);color:#000;border:none;border-radius:8px;padding:10px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:800;cursor:pointer;}
+.send-challenge-btn:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed;}
+
+/* PLAYED FEEDBACK */
+.played-feedback{background:#1a2200;border:1px solid var(--gold)33;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center;}
+.played-feedback .pf-label{font-size:0.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.played-feedback .pf-card{font-size:0.88rem;font-weight:700;color:var(--gold-light);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:#000000cc;z-index:100;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surface);border-radius:16px;padding:20px;max-width:380px;width:100%;border:1px solid #ffffff15;position:relative;animation:up 0.2s ease;max-height:85vh;overflow-y:auto;}
+@keyframes up{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-close{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+.modal-type-badge{font-size:0.6rem;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.modal-type-badge.NP{background:var(--blue-bg);color:var(--blue-light);}
+.modal-type-badge.VP{background:var(--red-bg);color:var(--red-light);}
+.modal-type-badge.CP{background:var(--green-bg);color:var(--green-light);}
+.modal-phrase{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;line-height:1.1;margin-bottom:12px;}
+.modal-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:0.77rem;}
+.modal-table tr:nth-child(odd) td{background:#ffffff06;}
+.modal-table td{padding:5px 8px;border-radius:3px;}
+.modal-table td:first-child{font-weight:700;color:var(--muted);width:42%;}
+.modal-score-bar{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:8px;padding:8px 12px;}
+.score-big{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold-light);line-height:1;}
+.score-lbl{font-size:0.6rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.score-why{font-size:0.75rem;color:var(--text);font-style:italic;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Grammar Clash</h1>
+  <div class="team-name-header" id="team-name-header">Equipe</div>
+  <div class="status-row">
+    <span class="dot offline" id="sdot"></span>
+    <span class="status-txt" id="stxt">Conectando...</span>
+  </div>
+</header>
+
+<!-- JOIN -->
+<div class="screen active" id="screen-join">
+<div class="container">
+<div class="join-box">
+  <h2>🃏 Entrar na Sala</h2>
+  <div class="fg">
+    <label>Código da Sala</label>
+    <input id="room-code-input" maxlength="4" placeholder="EX: AB12" style="font-size:1.4rem;text-align:center;letter-spacing:4px;">
+  </div>
+  <div class="fg">
+    <label>Sua Equipe</label>
+    <select id="team-select">
+      <option value="0">Equipe A</option>
+      <option value="1">Equipe B</option>
+      <option value="2">Equipe C</option>
+      <option value="3">Equipe D</option>
+    </select>
+  </div>
+  <button class="btn gold" onclick="joinGame()">Entrar →</button>
+  <p id="join-error" style="color:var(--red-light);font-size:0.75rem;text-align:center;margin-top:10px;"></p>
+</div>
+</div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+<div class="container">
+<div class="game-wrap">
+
+  <!-- Turn banner -->
+  <div class="turn-banner" id="turn-banner">
+    <div>
+      <div class="turn-label">Vez de Jogar</div>
+      <div class="turn-value" id="turn-val">—</div>
+    </div>
+    <div class="turn-badge" id="turn-badge">—</div>
+  </div>
+
+  <!-- Coins -->
+  <div class="coins-bar">
+    <div>
+      <div class="coins-val" id="my-coins">0</div>
+      <div class="coins-lbl">Clause Coins</div>
+    </div>
+    <div style="font-size:0.75rem;color:var(--muted);">💰</div>
+  </div>
+
+  <!-- Mode banner -->
+  <div class="mode-banner normal" id="mode-banner">
+    <div class="mode-title" id="mode-title">RODADA NORMAL</div>
+    <div class="mode-sub" id="mode-sub">Selecione e jogue uma carta</div>
+  </div>
+
+  <!-- Played feedback -->
+  <div class="played-feedback" id="played-feedback" style="display:none;">
+    <div class="pf-label">Carta jogada ✓</div>
+    <div class="pf-card" id="played-card-name">—</div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Aguardando o mestre avaliar...</div>
+  </div>
+
+  <!-- Challenge build -->
+  <div class="challenge-build" id="challenge-build" style="display:none;">
+    <h3>⭐ Monte sua frase</h3>
+    <div class="sentence-preview" id="sentence-preview">Selecione cartas abaixo para montar sua frase...</div>
+    <div class="selected-cards-tags" id="selected-tags"></div>
+    <button class="send-challenge-btn" id="send-challenge-btn" onclick="sendChallenge()" disabled>Enviar frase →</button>
+  </div>
+
+  <!-- Hand tabs -->
+  <div class="section-title"><span class="dot" style="background:var(--blue-light)"></span>Suas Cartas</div>
+  <div class="hand-tabs">
+    <div class="tab ALL active" onclick="filterTab('ALL')">Todas</div>
+    <div class="tab NP" onclick="filterTab('NP')">NP</div>
+    <div class="tab VP" onclick="filterTab('VP')">VP</div>
+    <div class="tab CP" onclick="filterTab('CP')">CP</div>
+  </div>
+  <div class="hand-cards" id="hand-cards"></div>
+
+</div>
+</div>
+
+<!-- Play bar -->
+<div class="play-bar" id="play-bar">
+  <button class="play-btn" id="play-btn" onclick="playCard()" disabled>Selecione uma carta</button>
+  <button class="discard-btn-bar" id="discard-btn" onclick="discardSelected()" disabled>✕ Descartar</button>
+</div>
+</div>
+
+<!-- LOCKED -->
+<div class="locked-screen" id="locked-screen">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-msg">Vez de outra equipe</div>
+  <div class="lock-sub" id="lock-sub">Aguarde sua vez para jogar</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="card-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC33QAgI5iczuvtJzEzWqk9VnbCRuaYxTk",
+  authDomain: "grammar-clash.firebaseapp.com",
+  projectId: "grammar-clash",
+  databaseURL: "https://grammar-clash-default-rtdb.firebaseio.com",
+  storageBucket: "grammar-clash.firebasestorage.app",
+  messagingSenderId: "103265128285",
+  appId: "1:103265128285:web:210d4494fbff2ced86e2b4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Connection
+onValue(ref(db,'.info/connected'), snap=>{
+  const on=snap.val();
+  document.getElementById('sdot').className='dot '+(on?'online':'offline');
+  document.getElementById('stxt').textContent=on?'Conectado':'Sem conexão...';
+});
+
+// State
+let roomCode='';
+let teamIdx=0;
+let gameState=null;
+let currentFilter='ALL';
+let selectedCard=null;
+let challengeSelectedCards=[];
+
+window.joinGame=async function(){
+  const code=document.getElementById('room-code-input').value.trim().toUpperCase();
+  const ti=parseInt(document.getElementById('team-select').value);
+  if(code.length!==4){document.getElementById('join-error').textContent='Código inválido!';return;}
+  const snap=await get(ref(db,`rooms/${code}`));
+  if(!snap.exists()){document.getElementById('join-error').textContent='Sala não encontrada!';return;}
+  roomCode=code;
+  teamIdx=ti;
+  document.getElementById('screen-join').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  listenGame();
+};
+
+function listenGame(){
+  onValue(ref(db,`rooms/${roomCode}`), snap=>{
+    gameState=snap.val();
+    if(gameState) renderTeam();
+  });
+}
+
+function renderTeam(){
+  if(!gameState) return;
+
+  const teamName=gameState.teams[teamIdx];
+  document.getElementById('team-name-header').textContent=teamName;
+  document.getElementById('my-coins').textContent=gameState.coins[teamIdx];
+
+  const isMyTurn=gameState.currentTurn===teamIdx;
+  const locked=(gameState.lockedTeams||[]).includes(teamIdx);
+  const mode=gameState.mode||'normal';
+
+  // Lock screen
+  const lockScr=document.getElementById('locked-screen');
+  if(locked){
+    lockScr.classList.add('show');
+    document.getElementById('lock-sub').textContent=`Duelo em andamento — você não participa desta rodada`;
+  } else {
+    lockScr.classList.remove('show');
+  }
+
+  // Turn banner
+  const banner=document.getElementById('turn-banner');
+  const turnVal=document.getElementById('turn-val');
+  const turnBadge=document.getElementById('turn-badge');
+  banner.className='turn-banner '+(isMyTurn?'my-turn':'other-turn');
+  turnVal.textContent=gameState.teams[gameState.currentTurn];
+  turnBadge.className='turn-badge '+(isMyTurn?'yes':'no');
+  turnBadge.textContent=isMyTurn?'SUA VEZ':'Aguardando';
+
+  // Mode banner
+  const mb=document.getElementById('mode-banner');
+  const mt=document.getElementById('mode-title');
+  const ms=document.getElementById('mode-sub');
+  mb.className='mode-banner '+mode;
+  if(mode==='normal'){
+    mt.textContent='RODADA NORMAL';
+    ms.textContent='Selecione e jogue sua melhor carta';
+  } else if(mode==='prison'){
+    mt.textContent='⛓️ PRISÃO — DUELO';
+    const dt=gameState.duelTeams||[];
+    ms.textContent=dt.length===2?`${gameState.teams[dt[0]]} vs ${gameState.teams[dt[1]]}`:'Aguardando seleção do mestre...';
+  } else if(mode==='challenge'){
+    mt.textContent='⭐ DESAFIO ESPECIAL';
+    ms.textContent='Monte uma frase completa com suas cartas';
+  }
+
+  // Challenge build panel
+  const cb=document.getElementById('challenge-build');
+  const pb=document.getElementById('play-bar');
+  if(mode==='challenge'){
+    cb.style.display='block';
+    pb.style.display='none';
+    renderChallengeTags();
+    updateSentencePreview();
+  } else {
+    cb.style.display='none';
+    pb.style.display='flex';
+  }
+
+  // Played feedback
+  const pf=document.getElementById('played-feedback');
+  const playedCard=gameState.playedCards?.[teamIdx];
+  if(playedCard && mode!=='challenge'){
+    pf.style.display='block';
+    document.getElementById('played-card-name').textContent=playedCard.text;
+    document.getElementById('play-btn').disabled=true;
+    document.getElementById('play-btn').textContent='Carta já jogada ✓';
+  } else if(mode!=='challenge'){
+    pf.style.display='none';
+    updatePlayBtn();
+  }
+
+  // Render hand
+  renderHand();
+}
+
+function getHand(){
+  const raw=gameState?.hands?.[teamIdx];
+  if(!raw) return [];
+  if(Array.isArray(raw)) return raw;
+  return Object.values(raw);
+}
+
+function renderHand(){
+  const hand=getHand();
+  const filtered=currentFilter==='ALL'?hand:hand.filter(c=>c.type===currentFilter);
+
+  // Update tab counts
+  ['ALL','NP','VP','CP'].forEach(t=>{
+    const count=t==='ALL'?hand.length:hand.filter(c=>c.type===t).length;
+    document.querySelectorAll('.tab').forEach(el=>{
+      if(el.textContent.startsWith(t)){
+        el.textContent=`${t}${count>0?' ('+count+')':''}`;
+      }
+    });
+  });
+
+  const container=document.getElementById('hand-cards');
+  if(filtered.length===0){
+    container.innerHTML=`<div class="empty-hand">Nenhuma carta ${currentFilter!=='ALL'?'do tipo '+currentFilter:''} na mão</div>`;
+    return;
+  }
+
+  container.innerHTML=filtered.map(card=>{
+    const isSelected=selectedCard?.id===card.id;
+    const isChallengeSelected=challengeSelectedCards.some(c=>c.id===card.id);
+    const mode=gameState?.mode||'normal';
+    const highlight=mode==='challenge'?isChallengeSelected:isSelected;
+    return `
+      <div class="card-item ${card.type} ${highlight?'selected':''}" onclick="selectCard('${card.id}')">
+        <div class="card-header">
+          <span class="type-pill ${card.type}">${card.type}</span>
+          <span class="card-text">${card.text}</span>
+          <span class="card-score">${card.score}</span>
+        </div>
+        <div class="card-detail">${getCardDetail(card)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getCardDetail(card){
+  if(!card.data) return '';
+  if(card.type==='NP') return `${card.data.premods} pré-mod · ${card.data.postmods} pós-mod · ${card.data.relClauses} RC`;
+  if(card.type==='VP') return `${card.data.verbType} · ${card.data.verbForm} · Aux: ${card.data.auxiliaries}`;
+  if(card.type==='CP') return `${card.data.compType} · ${card.data.complexity}`;
+  return '';
+}
+
+window.filterTab=function(type){
+  currentFilter=type;
+  document.querySelectorAll('.tab').forEach(el=>{
+    el.classList.toggle('active', el.classList.contains(type));
+  });
+  renderHand();
+};
+
+window.selectCard=function(cardId){
+  const hand=getHand();
+  const card=hand.find(c=>c.id===cardId);
+  if(!card) return;
+  const mode=gameState?.mode||'normal';
+
+  if(mode==='challenge'){
+    const idx=challengeSelectedCards.findIndex(c=>c.id===cardId);
+    if(idx===-1) challengeSelectedCards.push(card);
+    else challengeSelectedCards.splice(idx,1);
+    renderHand();
+    renderChallengeTags();
+    updateSentencePreview();
+    document.getElementById('send-challenge-btn').disabled=challengeSelectedCards.length===0;
+  } else {
+    if(selectedCard?.id===cardId){
+      selectedCard=null;
+    } else {
+      selectedCard=card;
+      // Show detail modal
+      openModal(card);
+    }
+    updatePlayBtn();
+    renderHand();
+  }
+};
+
+function renderChallengeTags(){
+  const container=document.getElementById('selected-tags');
+  container.innerHTML=challengeSelectedCards.map(c=>
+    `<span class="tag ${c.type}" onclick="removeFromChallenge('${c.id}')">${c.type}: ${c.text} ✕</span>`
+  ).join('');
+}
+
+window.removeFromChallenge=function(cardId){
+  challengeSelectedCards=challengeSelectedCards.filter(c=>c.id!==cardId);
+  renderHand();
+  renderChallengeTags();
+  updateSentencePreview();
+  document.getElementById('send-challenge-btn').disabled=challengeSelectedCards.length===0;
+};
+
+function updateSentencePreview(){
+  const preview=document.getElementById('sentence-preview');
+  if(challengeSelectedCards.length===0){
+    preview.textContent='Selecione cartas abaixo para montar sua frase...';
+    return;
+  }
+  // Build sentence: NP first, then VP, then CP
+  const np=challengeSelectedCards.filter(c=>c.type==='NP').map(c=>c.text).join(' ');
+  const vp=challengeSelectedCards.filter(c=>c.type==='VP').map(c=>c.text).join(' ');
+  const cp=challengeSelectedCards.filter(c=>c.type==='CP').map(c=>c.text).join(' ');
+  const sentence=[np,vp,cp].filter(Boolean).join(' ');
+  preview.textContent=sentence||'Selecione cartas...';
+}
+
+window.sendChallenge=async function(){
+  if(challengeSelectedCards.length===0) return;
+  const np=challengeSelectedCards.filter(c=>c.type==='NP').map(c=>c.text).join(' ');
+  const vp=challengeSelectedCards.filter(c=>c.type==='VP').map(c=>c.text).join(' ');
+  const cp=challengeSelectedCards.filter(c=>c.type==='CP').map(c=>c.text).join(' ');
+  const sentence=[np,vp,cp].filter(Boolean).join(' ');
+
+  await update(ref(db,`rooms/${roomCode}`),{
+    [`challengeResponses/${teamIdx}`]:{
+      sentence,
+      cards:challengeSelectedCards,
+      teamName:gameState.teams[teamIdx],
+      ts:Date.now()
+    }
+  });
+
+  document.getElementById('send-challenge-btn').disabled=true;
+  document.getElementById('send-challenge-btn').textContent='Frase enviada ✓';
+};
+
+function updatePlayBtn(){
+  const btn=document.getElementById('play-btn');
+  const dbtn=document.getElementById('discard-btn');
+  const playedCard=gameState?.playedCards?.[teamIdx];
+  if(playedCard){
+    btn.disabled=true;
+    btn.textContent='Carta já jogada ✓';
+    dbtn.disabled=true;
+    return;
+  }
+  if(selectedCard){
+    btn.disabled=false;
+    btn.textContent=`Jogar: ${selectedCard.text}`;
+    dbtn.disabled=false;
+  } else {
+    btn.disabled=true;
+    btn.textContent='Selecione uma carta';
+    dbtn.disabled=true;
+  }
+}
+
+window.playCard=async function(){
+  if(!selectedCard) return;
+  const playedCard=gameState?.playedCards?.[teamIdx];
+  if(playedCard){alert('Você já jogou uma carta nesta rodada!');return;}
+
+  await update(ref(db,`rooms/${roomCode}`),{
+    [`playedCards/${teamIdx}`]:selectedCard
+  });
+
+  selectedCard=null;
+  updatePlayBtn();
+  renderHand();
+};
+
+window.discardSelected=async function(){
+  if(!selectedCard) return;
+  if(!confirm(`Descartar "${selectedCard.text}"? Esta ação não pode ser desfeita.`)) return;
+  let hand=getHand().filter(c=>c.id!==selectedCard.id);
+  const log=[...(gameState.log||[]),{msg:`${gameState.teams[teamIdx]} descartou: "${selectedCard.text}"`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{
+    [`hands/${teamIdx}`]:hand,
+    log
+  });
+  selectedCard=null;
+  updatePlayBtn();
+};
+
+window.openModal=function(card){
+  let rows='';
+  if(card.data) Object.entries(card.data).forEach(([k,v])=>{
+    const label=k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+    rows+=`<tr><td>${label}:</td><td>${v}</td></tr>`;
+  });
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-type-badge ${card.type}">${card.type==='NP'?'SUBJECT':card.type==='VP'?'VERB':'COMPLEMENT'} CARD</div>
+    <div class="modal-phrase">${card.text}</div>
+    <table class="modal-table">${rows}</table>
+    <div class="modal-score-bar">
+      <div class="score-big">${card.score}</div>
+      <div>
+        <div class="score-lbl">Complexity Score</div>
+        <div class="score-why">${card.why||''}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn sm blue" onclick="closeModal();confirmPlay('${card.id}')" style="flex:1;">🃏 Jogar esta carta</button>
+      <button class="btn sm ghost" onclick="closeModal()" style="flex:1;">Fechar</button>
+    </div>
+  `;
+  document.getElementById('card-modal').classList.add('open');
+};
+
+window.confirmPlay=function(cardId){
+  const hand=getHand();
+  const card=hand.find(c=>c.id===cardId);
+  if(card){ selectedCard=card; updatePlayBtn(); renderHand(); }
+};
+
+window.closeModal=function(){document.getElementById('card-modal').classList.remove('open');};
+</script>
+</body>
+</html>

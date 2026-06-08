@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Clash — Painel Mestre</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0f1e; --surface:#111827; --surface2:#1a2332;
+  --blue:#2563eb; --blue-light:#3b82f6; --blue-bg:#1e3a5f;
+  --red:#b91c1c; --red-light:#ef4444; --red-bg:#450a0a;
+  --green:#059669; --green-light:#10b981; --green-bg:#022c22;
+  --gold:#d97706; --gold-light:#fbbf24;
+  --text:#f1f5f9; --muted:#64748b; --coin:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;padding:0 12px;}
+header{text-align:center;padding:20px 12px 14px;border-bottom:1px solid #ffffff10;}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,3rem);letter-spacing:3px;background:linear-gradient(135deg,#f1f5f9,#d97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--muted);font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.badge{display:inline-block;background:#1e3a5f;color:var(--blue-light);padding:2px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;letter-spacing:1px;margin-top:6px;}
+
+.screen{display:none;}.screen.active{display:block;}
+
+/* SETUP */
+.setup-box{background:var(--surface);border:1px solid #ffffff10;border-radius:16px;padding:24px;margin:20px auto;max-width:500px;}
+.setup-box h2{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--gold-light);margin-bottom:18px;text-align:center;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.fg input{width:100%;background:var(--surface2);border:1px solid #ffffff15;border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;}
+.fg input:focus{border-color:var(--blue-light);}
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:10px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.btn.gold{background:var(--gold);color:#fff;}.btn.gold:hover{background:var(--gold-light);}
+.btn.blue{background:var(--blue);color:#fff;}.btn.blue:hover{background:var(--blue-light);}
+.btn.red{background:var(--red);color:#fff;}.btn.red:hover{background:var(--red-light);}
+.btn.green{background:var(--green);color:#fff;}.btn.green:hover{background:var(--green-light);}
+.btn.ghost{background:transparent;border:1px solid #ffffff20;color:var(--muted);}.btn.ghost:hover{background:#ffffff08;color:var(--text);}
+.btn.full{width:100%;justify-content:center;}
+.btn.sm{padding:6px 12px;font-size:0.75rem;border-radius:7px;}
+
+/* GAME */
+.game-grid{display:grid;gap:12px;padding:14px 0 40px;}
+.panel{background:var(--surface);border:1px solid #ffffff10;border-radius:14px;padding:14px;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.panel-title .dot{width:7px;height:7px;border-radius:50%;}
+
+/* ROUND CONTROL */
+.round-bar{background:linear-gradient(135deg,#1a2200,#3a2a00);border:1px solid var(--gold)33;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.round-info .label{font-size:0.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.round-info .value{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold-light);letter-spacing:1px;}
+.round-btns{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* MODE SELECTOR */
+.mode-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.mode-btn{background:var(--surface2);border:2px solid transparent;border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.mode-btn:hover{border-color:#ffffff20;}
+.mode-btn.active-mode.normal{border-color:var(--blue);background:var(--blue-bg);}
+.mode-btn.active-mode.prison{border-color:var(--red);background:var(--red-bg);}
+.mode-btn.active-mode.challenge{border-color:var(--gold);background:#3a2a00;}
+.mode-btn .mode-icon{font-size:1.4rem;margin-bottom:4px;}
+.mode-btn .mode-label{font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.mode-btn.active-mode.normal .mode-label{color:var(--blue-light);}
+.mode-btn.active-mode.prison .mode-label{color:var(--red-light);}
+.mode-btn.active-mode.challenge .mode-label{color:var(--gold-light);}
+
+/* PRISON SELECTOR */
+.prison-select{display:none;background:var(--red-bg);border:1px solid var(--red)44;border-radius:10px;padding:12px;margin-top:8px;}
+.prison-select.show{display:block;}
+.prison-select p{font-size:0.75rem;color:var(--red-light);margin-bottom:8px;font-weight:600;}
+.duel-teams{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.duel-team-btn{background:var(--surface2);border:2px solid transparent;border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:0.8rem;font-weight:700;transition:all 0.2s;color:var(--muted);}
+.duel-team-btn.selected{border-color:var(--red-light);color:var(--red-light);background:#5c0a0a;}
+.start-duel-btn{margin-top:8px;width:100%;justify-content:center;}
+
+/* COINS */
+.coins-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(min-width:600px){.coins-grid{grid-template-columns:repeat(4,1fr);}}
+.coin-card{background:var(--surface2);border:1px solid #ffffff10;border-radius:10px;padding:10px;text-align:center;transition:border-color 0.2s;}
+.coin-card.active-turn{border-color:var(--gold);box-shadow:0 0 12px #d9770630;}
+.coin-card.locked{opacity:0.4;}
+.coin-card .cname{font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.coin-card .cval{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--coin);line-height:1;}
+.coin-card .clabel{font-size:0.55rem;color:var(--muted);letter-spacing:1px;}
+.coin-btns{display:flex;gap:4px;justify-content:center;margin-top:5px;}
+.cbtn{background:var(--surface);border:1px solid #ffffff10;border-radius:5px;color:var(--text);font-size:0.9rem;font-weight:700;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.cbtn:hover{background:#ffffff15;}
+.cbtn.m{color:var(--red-light);}
+.cbtn.p{color:var(--green-light);}
+
+/* PLAYED CARDS */
+.played-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(min-width:600px){.played-grid{grid-template-columns:repeat(4,1fr);}}
+.played-slot{background:var(--surface2);border:1px solid #ffffff10;border-radius:10px;padding:10px;min-height:90px;transition:border-color 0.2s;}
+.played-slot.has-card{border-color:var(--gold)55;}
+.played-slot.locked-slot{opacity:0.3;}
+.played-slot .slot-team{font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.played-slot .slot-empty{font-size:0.75rem;color:var(--muted);font-style:italic;text-align:center;padding:10px 0;}
+.played-card{cursor:pointer;}
+.played-card .pc-type{font-size:0.6rem;font-weight:800;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px;}
+.played-card .pc-type.NP{background:var(--blue-bg);color:var(--blue-light);}
+.played-card .pc-type.VP{background:var(--red-bg);color:var(--red-light);}
+.played-card .pc-type.CP{background:var(--green-bg);color:var(--green-light);}
+.played-card .pc-text{font-size:0.8rem;font-weight:700;color:var(--text);line-height:1.2;margin-bottom:4px;}
+.played-card .pc-score{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold-light);}
+.winner-badge{background:var(--gold);color:#000;font-size:0.6rem;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:4px;letter-spacing:0.5px;}
+.second-badge{background:#94a3b8;color:#000;font-size:0.6rem;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:4px;}
+
+/* CHALLENGE */
+.challenge-panel{display:none;background:linear-gradient(135deg,#3a2a00,#1a1a00);border:1px solid var(--gold)33;border-radius:12px;padding:14px;margin-top:8px;}
+.challenge-panel.show{display:block;}
+.challenge-responses{display:grid;gap:8px;margin-top:8px;}
+.challenge-response{background:var(--surface2);border:1px solid #ffffff10;border-radius:10px;padding:10px;}
+.cr-team{font-size:0.65rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:4px;}
+.cr-sentence{font-size:0.85rem;color:var(--text);font-style:italic;line-height:1.4;margin-bottom:6px;min-height:30px;}
+.cr-cards{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+.cr-card-tag{font-size:0.6rem;padding:2px 6px;border-radius:4px;font-weight:700;}
+.cr-card-tag.NP{background:var(--blue-bg);color:var(--blue-light);}
+.cr-card-tag.VP{background:var(--red-bg);color:var(--red-light);}
+.cr-card-tag.CP{background:var(--green-bg);color:var(--green-light);}
+.cr-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* DRAW PILE */
+.pile-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.pile-box{border-radius:8px;padding:8px;text-align:center;}
+.pile-box.np{background:var(--blue-bg);border:1px solid var(--blue)33;}
+.pile-box.vp{background:var(--red-bg);border:1px solid var(--red)33;}
+.pile-box.cp{background:var(--green-bg);border:1px solid var(--green)33;}
+.pile-num{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;line-height:1;}
+.pile-box.np .pile-num{color:var(--blue-light);}
+.pile-box.vp .pile-num{color:var(--red-light);}
+.pile-box.cp .pile-num{color:var(--green-light);}
+.pile-lbl{font-size:0.6rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+/* LOG */
+.log-list{max-height:100px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.log-item{font-size:0.72rem;color:var(--muted);padding:2px 0;border-bottom:1px solid #ffffff06;}
+.log-item span{color:var(--gold-light);font-weight:600;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:#000000cc;z-index:100;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-card{background:var(--surface);border-radius:16px;padding:20px;max-width:380px;width:100%;border:1px solid #ffffff15;position:relative;animation:slideUp 0.2s ease;}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-close{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+.modal-type-badge{font-size:0.6rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.modal-type-badge.NP{background:var(--blue-bg);color:var(--blue-light);}
+.modal-type-badge.VP{background:var(--red-bg);color:var(--red-light);}
+.modal-type-badge.CP{background:var(--green-bg);color:var(--green-light);}
+.modal-phrase{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;line-height:1.1;margin-bottom:12px;}
+.modal-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:0.78rem;}
+.modal-table tr:nth-child(odd) td{background:#ffffff06;}
+.modal-table td{padding:5px 8px;border-radius:3px;}
+.modal-table td:first-child{font-weight:700;color:var(--muted);width:40%;}
+.modal-score-bar{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:8px;padding:8px 12px;margin-bottom:12px;}
+.modal-score-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold-light);line-height:1;}
+.modal-score-why{font-size:0.75rem;color:var(--text);font-style:italic;}
+.modal-score-lbl{font-size:0.6rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* STATUS dot */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+.status-dot.online{background:#22c55e;box-shadow:0 0 6px #22c55e;}
+.status-dot.offline{background:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Grammar Clash</h1>
+  <p>Painel Mestre</p>
+  <div id="connection-status"><span class="status-dot offline" id="status-dot"></span><span id="status-text" style="font-size:0.7rem;color:var(--muted);">Conectando...</span></div>
+</header>
+
+<!-- SETUP -->
+<div class="screen active" id="screen-setup">
+<div class="container">
+<div class="setup-box">
+  <h2>⚙ Configurar Partida</h2>
+  <div class="fg">
+    <label>Nomes das Equipes</label>
+    <div class="team-grid">
+      <input id="t0" value="Equipe A" placeholder="Equipe A">
+      <input id="t1" value="Equipe B" placeholder="Equipe B">
+      <input id="t2" value="Equipe C" placeholder="Equipe C">
+      <input id="t3" value="Equipe D" placeholder="Equipe D">
+    </div>
+  </div>
+  <div class="fg">
+    <label>Cartas por equipe (de cada tipo NP/VP/CP)</label>
+    <input type="number" id="cpt" value="7" min="3" max="12">
+  </div>
+  <div class="fg">
+    <label>Clause Coins iniciais</label>
+    <input type="number" id="coins-init" value="5" min="0" max="20">
+  </div>
+  <button class="btn gold full" onclick="startGame()" style="margin-top:6px;">🃏 Embaralhar e Iniciar</button>
+  <p style="font-size:0.7rem;color:var(--muted);text-align:center;margin-top:10px;">Cada equipe abre <strong>team.html</strong> no celular e digita o código da sala</p>
+</div>
+</div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+<div class="container">
+<div class="game-grid">
+
+  <!-- ROOM CODE -->
+  <div style="text-align:center;margin-top:8px;">
+    <div style="font-size:0.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">Código da Sala</div>
+    <div id="room-code-display" style="font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--gold-light);letter-spacing:6px;line-height:1;"></div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Equipes abrem team.html e digitam esse código</div>
+  </div>
+
+  <!-- ROUND CONTROL -->
+  <div class="round-bar">
+    <div class="round-info">
+      <div class="label">Vez de Jogar</div>
+      <div class="value" id="turn-name">—</div>
+    </div>
+    <div class="round-btns">
+      <button class="btn sm gold" onclick="nextTurn()">Próxima vez →</button>
+      <button class="btn sm ghost" onclick="clearPlayed()">Limpar cartas jogadas</button>
+      <button class="btn sm ghost" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- MODE -->
+  <div class="panel">
+    <div class="panel-title"><span class="dot" style="background:var(--gold)"></span>Tipo de Rodada</div>
+    <div class="mode-selector">
+      <div class="mode-btn active-mode normal" id="mode-normal" onclick="setMode('normal')">
+        <div class="mode-icon">🎯</div>
+        <div class="mode-label">Normal</div>
+      </div>
+      <div class="mode-btn prison" id="mode-prison" onclick="setMode('prison')">
+        <div class="mode-icon">⛓️</div>
+        <div class="mode-label">Prisão</div>
+      </div>
+      <div class="mode-btn challenge" id="mode-challenge" onclick="setMode('challenge')">
+        <div class="mode-icon">⭐</div>
+        <div class="mode-label">Desafio</div>
+      </div>
+    </div>
+
+    <!-- Prison duel selector -->
+    <div class="prison-select" id="prison-select">
+      <p>⚔️ Selecione as 2 equipes que vão duelar:</p>
+      <div class="duel-teams" id="duel-teams-btns"></div>
+      <button class="btn red full start-duel-btn" onclick="startDuel()">⚔️ Iniciar Duelo</button>
+    </div>
+
+    <!-- Challenge panel -->
+    <div class="challenge-panel" id="challenge-panel">
+      <div style="font-size:0.8rem;color:var(--gold-light);font-weight:700;margin-bottom:6px;">⭐ DESAFIO — Todas as equipes participam</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">As equipes estão montando suas frases. Acompanhe abaixo:</div>
+      <div class="challenge-responses" id="challenge-responses"></div>
+    </div>
+  </div>
+
+  <!-- COINS -->
+  <div class="panel">
+    <div class="panel-title"><span class="dot" style="background:var(--coin)"></span>Clause Coins</div>
+    <div class="coins-grid" id="coins-grid"></div>
+  </div>
+
+  <!-- PLAYED CARDS -->
+  <div class="panel">
+    <div class="panel-title"><span class="dot" style="background:var(--blue-light)"></span>Cartas Jogadas</div>
+    <div class="played-grid" id="played-grid"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;" id="result-actions" style="display:none;">
+      <button class="btn sm gold" onclick="announceWinner(0)">🥇 1º lugar</button>
+      <button class="btn sm ghost" onclick="announceWinner(1)">🥈 2º lugar</button>
+    </div>
+  </div>
+
+  <!-- DRAW PILE -->
+  <div class="panel">
+    <div class="panel-title"><span class="dot" style="background:var(--muted)"></span>Monte de Compra</div>
+    <div class="pile-row">
+      <div class="pile-box np"><div class="pile-num" id="pile-np">0</div><div class="pile-lbl">Subject NP</div></div>
+      <div class="pile-box vp"><div class="pile-num" id="pile-vp">0</div><div class="pile-lbl">Verb VP</div></div>
+      <div class="pile-box cp"><div class="pile-num" id="pile-cp">0</div><div class="pile-lbl">Complement CP</div></div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="panel">
+    <div class="panel-title"><span class="dot" style="background:var(--muted)"></span>Registro</div>
+    <div class="log-list" id="log-list"></div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="card-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC33QAgI5iczuvtJzEzWqk9VnbCRuaYxTk",
+  authDomain: "grammar-clash.firebaseapp.com",
+  projectId: "grammar-clash",
+  databaseURL: "https://grammar-clash-default-rtdb.firebaseio.com",
+  storageBucket: "grammar-clash.firebasestorage.app",
+  messagingSenderId: "103265128285",
+  appId: "1:103265128285:web:210d4494fbff2ced86e2b4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ── CONNECTION STATUS ──
+const connRef = ref(db, '.info/connected');
+onValue(connRef, snap => {
+  const online = snap.val();
+  document.getElementById('status-dot').className = 'status-dot ' + (online ? 'online' : 'offline');
+  document.getElementById('status-text').textContent = online ? 'Conectado ao Firebase' : 'Sem conexão...';
+});
+
+// ── ALL CARDS ──
+const ALL_CARDS = {
+  NP:[
+    {id:'np1',type:'NP',text:'The car',score:1,data:{headNoun:'car',premods:'1 (The)',postmods:'0',relClauses:'0',pps:'0'},why:'1 pre-mod only'},
+    {id:'np2',type:'NP',text:'A bright young student',score:3,data:{headNoun:'student',premods:'3 (A, bright, young)',postmods:'0',relClauses:'0',pps:'0'},why:'3 pre-mods'},
+    {id:'np3',type:'NP',text:'The old wooden house',score:3,data:{headNoun:'house',premods:'3 (The, old, wooden)',postmods:'0',relClauses:'0',pps:'0'},why:'3 pre-mods'},
+    {id:'np4',type:'NP',text:'Those three remarkable ancient gold coins',score:5,data:{headNoun:'coins',premods:'5',postmods:'0',relClauses:'0',pps:'0'},why:'5 pre-mods — highest premod count'},
+    {id:'np5',type:'NP',text:'All the other famous young Brazilian singers',score:5,data:{headNoun:'singers',premods:'5',postmods:'0',relClauses:'0',pps:'0'},why:'5 pre-mods'},
+    {id:'np6',type:'NP',text:'My highly respected senior professor',score:4,data:{headNoun:'professor',premods:'4',postmods:'0',relClauses:'0',pps:'0'},why:'4 pre-mods'},
+    {id:'np7',type:'NP',text:'The student who passed the exam',score:3,data:{headNoun:'student',premods:'1',postmods:'0',relClauses:'1 (who passed the exam)',pps:'0'},why:'1 pre-mod + 1 finite RC (+2)'},
+    {id:'np8',type:'NP',text:'The professor whose research changed the field',score:3,data:{headNoun:'professor',premods:'1',postmods:'0',relClauses:'1 (genitive RC)',pps:'0'},why:'1 pre-mod + 1 genitive RC (+2)'},
+    {id:'np9',type:'NP',text:'The young activist who organized the campaign',score:4,data:{headNoun:'activist',premods:'2',postmods:'0',relClauses:'1 (finite RC)',pps:'0'},why:'2 pre-mods + 1 finite RC (+2)'},
+    {id:'np10',type:'NP',text:'The students who protested against tuition fees',score:3,data:{headNoun:'students',premods:'1',postmods:'0',relClauses:'1 (finite RC)',pps:'0'},why:'1 pre-mod + 1 finite RC (+2)'},
+    {id:'np11',type:'NP',text:'The ideas that were presented at the conference',score:3,data:{headNoun:'ideas',premods:'1',postmods:'0',relClauses:'1 (passive RC)',pps:'0'},why:'1 pre-mod + 1 passive RC (+2)'},
+    {id:'np12',type:'NP',text:'The scientist who discovered the cure that saved millions',score:5,data:{headNoun:'scientist',premods:'1',postmods:'0',relClauses:'2 (nested RCs)',pps:'0'},why:'1 pre-mod + 2 relative clauses (+4)'},
+    {id:'np13',type:'NP',text:'The book on the shelf',score:2,data:{headNoun:'book',premods:'1',postmods:'1 (on the shelf – PP)',relClauses:'0',pps:'1'},why:'1 pre-mod + 1 PP post-mod'},
+    {id:'np14',type:'NP',text:'The city in the south of Brazil',score:3,data:{headNoun:'city',premods:'1',postmods:'2 (in the south; of Brazil)',relClauses:'0',pps:'2'},why:'1 pre-mod + 2 PP post-mods'},
+    {id:'np15',type:'NP',text:'The unexpected consequences of technological development',score:4,data:{headNoun:'consequences',premods:'2',postmods:'2 (PP+PP)',relClauses:'0',pps:'2'},why:'2 pre-mods + 2 PP post-mods'},
+    {id:'np16',type:'NP',text:'The largest known population of endangered birds in the region',score:5,data:{headNoun:'population',premods:'3',postmods:'2 (PP+PP)',relClauses:'0',pps:'2'},why:'3 pre-mods + 2 PP post-mods'},
+    {id:'np17',type:'NP',text:'The innovative software company in Asia',score:3,data:{headNoun:'company',premods:'2',postmods:'1 (in Asia)',relClauses:'0',pps:'1'},why:'2 pre-mods + 1 PP post-mod'},
+    {id:'np18',type:'NP',text:'The plan of the government for economic recovery',score:3,data:{headNoun:'plan',premods:'1',postmods:'2 (PP+PP)',relClauses:'0',pps:'2'},why:'1 pre-mod + 2 PP post-mods'},
+    {id:'np19',type:'NP',text:"Their neighbor's house",score:1,data:{headNoun:'house',premods:"1 (genitive)",postmods:'0',relClauses:'0',pps:'0'},why:'1 genitive pre-mod'},
+    {id:'np20',type:'NP',text:'The very first highly ambitious strategic plan of the new government',score:6,data:{headNoun:'plan',premods:'5',postmods:'1 (PP)',relClauses:'0',pps:'1'},why:'5 pre-mods + 1 PP post-mod'},
+    {id:'np21',type:'NP',text:'The talented musicians from Brazil',score:3,data:{headNoun:'musicians',premods:'2',postmods:'1 (from Brazil)',relClauses:'0',pps:'1'},why:'2 pre-mods + 1 PP post-mod'},
+    {id:'np22',type:'NP',text:'My new neighbour from Argentina',score:3,data:{headNoun:'neighbour',premods:'2',postmods:'1 (from Argentina)',relClauses:'0',pps:'1'},why:'2 pre-mods + 1 PP post-mod'},
+    {id:'np23',type:'NP',text:'The old bridge over the river near the village',score:4,data:{headNoun:'bridge',premods:'2',postmods:'2 (PP+PP)',relClauses:'0',pps:'2'},why:'2 pre-mods + 2 PP post-mods'},
+    {id:'np24',type:'NP',text:'A small café with homemade cakes in the city centre',score:4,data:{headNoun:'café',premods:'2',postmods:'2 (PP+PP)',relClauses:'0',pps:'2'},why:'2 pre-mods + 2 PP post-mods'},
+    {id:'np25',type:'NP',text:'The woman sitting by the window',score:2,data:{headNoun:'woman',premods:'1',postmods:'1 (-ing non-finite)',relClauses:'0',pps:'0'},why:'1 pre-mod + 1 non-finite -ing post-mod'},
+    {id:'np26',type:'NP',text:'The first attempt to solve the problem',score:3,data:{headNoun:'attempt',premods:'2',postmods:'1 (to-infinitive)',relClauses:'0',pps:'0'},why:'2 pre-mods + 1 to-inf post-mod'},
+    {id:'np27',type:'NP',text:'The only survivor known to have escaped',score:3,data:{headNoun:'survivor',premods:'2',postmods:'1 (non-finite perfect)',relClauses:'0',pps:'0'},why:'2 pre-mods + 1 non-finite post-mod'},
+    {id:'np28',type:'NP',text:'Several well-known Brazilian politicians from the opposition',score:4,data:{headNoun:'politicians',premods:'3',postmods:'1 (PP)',relClauses:'0',pps:'1'},why:'3 pre-mods + 1 PP post-mod'},
+    {id:'np29',type:'NP',text:'The young beautiful woman who changed my life in Rio',score:6,data:{headNoun:'woman',premods:'3',postmods:'1 (PP)',relClauses:'1 (finite RC)',pps:'1'},why:'3 pre-mods + 1 PP + 1 RC (+2)'},
+    {id:'np30',type:'NP',text:'The most ambitious researcher in the department who won three awards',score:7,data:{headNoun:'researcher',premods:'4',postmods:'1 (PP)',relClauses:'1 (finite RC)',pps:'1'},why:'4 pre-mods + 1 PP + 1 RC (+2)'},
+  ],
+  VP:[
+    {id:'vp1',type:'VP',text:'arrived',score:1,data:{verbType:'Intransitive',transitivity:'Intransitive',mainVerb:'arrive',verbForm:'Simple Past',auxiliaries:'–',complexity:'None'},why:'Base simple form, no auxiliaries'},
+    {id:'vp2',type:'VP',text:'is running',score:2,data:{verbType:'Intransitive',transitivity:'Intransitive',mainVerb:'run',verbForm:'Pres. Continuous',auxiliaries:'is',complexity:'Progressive'},why:'Base(1) + 1 aux + progressive(1) = 2'},
+    {id:'vp3',type:'VP',text:'has been sleeping',score:4,data:{verbType:'Intransitive',transitivity:'Intransitive',mainVerb:'sleep',verbForm:'Pres. Perfect Cont.',auxiliaries:'has been',complexity:'Perfect + Progressive'},why:'Base(1) + 2 aux + perfect(1) + progressive(1) = 4'},
+    {id:'vp4',type:'VP',text:'is',score:1,data:{verbType:'Copular',transitivity:'Linking',mainVerb:'be',verbForm:'Simple Present',auxiliaries:'–',complexity:'None (Copular)'},why:'Simple copular, no auxiliaries'},
+    {id:'vp5',type:'VP',text:'is becoming',score:2,data:{verbType:'Copular',transitivity:'Linking',mainVerb:'become',verbForm:'Pres. Continuous',auxiliaries:'is',complexity:'Progressive'},why:'Base(1) + 1 aux + progressive(1) = 2'},
+    {id:'vp6',type:'VP',text:'seemed to have become',score:4,data:{verbType:'Copular',transitivity:'Linking',mainVerb:'become',verbForm:'Non-finite Perfect',auxiliaries:'seemed to have',complexity:'Raising + Non-finite Perfect'},why:'Raising + non-finite perfect = 4'},
+    {id:'vp7',type:'VP',text:'gave',score:1,data:{verbType:'Ditransitive',transitivity:'Ditransitive',mainVerb:'give',verbForm:'Simple Past',auxiliaries:'–',complexity:'None'},why:'Simple ditransitive, no auxiliaries'},
+    {id:'vp8',type:'VP',text:'has given',score:3,data:{verbType:'Ditransitive',transitivity:'Ditransitive',mainVerb:'give',verbForm:'Present Perfect',auxiliaries:'has',complexity:'Perfect'},why:'Base(1) + 1 aux + perfect(1) = 3'},
+    {id:'vp9',type:'VP',text:'will have sent',score:4,data:{verbType:'Ditransitive',transitivity:'Ditransitive',mainVerb:'send',verbForm:'Future Perfect',auxiliaries:'will have',complexity:'Modal + Perfect'},why:'Base(1) + 2 aux + modal(1) + perfect(1) = 4'},
+    {id:'vp10',type:'VP',text:'was teaching',score:2,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'teach',verbForm:'Past Continuous',auxiliaries:'was',complexity:'Progressive'},why:'Base(1) + 1 aux + progressive(1) = 2'},
+    {id:'vp11',type:'VP',text:'will be presenting',score:3,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'present',verbForm:'Future Continuous',auxiliaries:'will be',complexity:'Modal + Progressive'},why:'Base(1) + 2 aux + modal(1) + progressive(1) = 3'},
+    {id:'vp12',type:'VP',text:'had been studying',score:4,data:{verbType:'Intransitive',transitivity:'Intransitive',mainVerb:'study',verbForm:'Past Perfect Cont.',auxiliaries:'had been',complexity:'Perfect + Progressive'},why:'Base(1) + 2 aux + perfect(1) + progressive(1) = 4'},
+    {id:'vp13',type:'VP',text:'analyzed',score:1,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'analyze',verbForm:'Simple Past',auxiliaries:'–',complexity:'None'},why:'Simple monotransitive, no auxiliaries'},
+    {id:'vp14',type:'VP',text:'will write',score:2,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'write',verbForm:'Simple Future',auxiliaries:'will',complexity:'Modal'},why:'Base(1) + 1 modal = 2'},
+    {id:'vp15',type:'VP',text:'has been reading',score:4,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'read',verbForm:'Pres. Perfect Cont.',auxiliaries:'has been',complexity:'Perfect + Progressive'},why:'Base(1) + 2 aux + perfect(1) + progressive(1) = 4'},
+    {id:'vp16',type:'VP',text:'considered',score:2,data:{verbType:'Complex Transitive',transitivity:'Transitive + OC',mainVerb:'consider',verbForm:'Simple Past',auxiliaries:'–',complexity:'OC required'},why:'Complex transitive: base(1) + OC(1) = 2'},
+    {id:'vp17',type:'VP',text:'appointed',score:2,data:{verbType:'Complex Transitive',transitivity:'Transitive + OC',mainVerb:'appoint',verbForm:'Simple Past',auxiliaries:'–',complexity:'OC required'},why:'Complex transitive: base(1) + OC(1) = 2'},
+    {id:'vp18',type:'VP',text:'will have been developing',score:5,data:{verbType:'Complex Transitive',transitivity:'Transitive',mainVerb:'develop',verbForm:'Future Perfect Cont.',auxiliaries:'will have been',complexity:'Modal + Perfect + Progressive'},why:'Base(1) + 3 aux + modal + perfect + progressive = 5'},
+    {id:'vp19',type:'VP',text:'should study',score:2,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'study',verbForm:'Modal Simple',auxiliaries:'should',complexity:'Modal (Deontic)'},why:'Base(1) + 1 modal = 2'},
+    {id:'vp20',type:'VP',text:'might have finished',score:3,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'finish',verbForm:'Modal Perfect',auxiliaries:'might have',complexity:'Modal + Perfect'},why:'Base(1) + 2 aux + modal + perfect = 3'},
+    {id:'vp21',type:'VP',text:'must have been waiting',score:5,data:{verbType:'Intransitive',transitivity:'Intransitive',mainVerb:'wait',verbForm:'Modal Perfect Cont.',auxiliaries:'must have been',complexity:'Modal + Perfect + Progressive'},why:'Base(1) + 3 aux + modal + perfect + progressive = 5'},
+    {id:'vp22',type:'VP',text:'was written',score:2,data:{verbType:'Monotransitive',transitivity:'Passive',mainVerb:'write',verbForm:'Simple Past Passive',auxiliaries:'was',complexity:'Passive'},why:'Base(1) + 1 aux + passive(1) = 2'},
+    {id:'vp23',type:'VP',text:'has been criticized',score:4,data:{verbType:'Monotransitive',transitivity:'Passive',mainVerb:'criticize',verbForm:'Pres. Perfect Passive',auxiliaries:'has been',complexity:'Passive + Perfect'},why:'Base(1) + 2 aux + passive + perfect = 4'},
+    {id:'vp24',type:'VP',text:'will be announced',score:3,data:{verbType:'Monotransitive',transitivity:'Passive',mainVerb:'announce',verbForm:'Future Passive',auxiliaries:'will be',complexity:'Passive + Modal'},why:'Base(1) + 2 aux + passive + modal = 3'},
+    {id:'vp25',type:'VP',text:'could have been reading',score:5,data:{verbType:'Monotransitive',transitivity:'Transitive',mainVerb:'read',verbForm:'Modal Perfect Cont.',auxiliaries:'could have been',complexity:'Modal + Perfect + Progressive'},why:'Base(1) + 3 aux + modal + perfect + progressive = 5'},
+    {id:'vp26',type:'VP',text:'had been being monitored',score:6,data:{verbType:'Monotransitive',transitivity:'Passive',mainVerb:'monitor',verbForm:'Past Perfect Cont. Passive',auxiliaries:'had been being',complexity:'Passive + Perfect + Progressive'},why:'Base(1) + 3 aux + passive + perfect + progressive = 6'},
+    {id:'vp27',type:'VP',text:'could not have been being examined',score:7,data:{verbType:'Monotransitive',transitivity:'Passive',mainVerb:'examine',verbForm:'Modal Perf. Cont. Passive + Neg',auxiliaries:'could not have been being',complexity:'Modal+Neg+Perfect+Prog+Passive'},why:'Most complex VP = 7'},
+    {id:'vp28',type:'VP',text:'gave him a book',score:2,data:{verbType:'Ditransitive',transitivity:'Ditransitive',mainVerb:'give',verbForm:'Simple Past',auxiliaries:'–',complexity:'IO + DO'},why:'Ditransitive: 2 complements'},
+    {id:'vp29',type:'VP',text:'would have been teaching',score:6,data:{verbType:'Ditransitive',transitivity:'Ditransitive',mainVerb:'teach',verbForm:'Conditional Perfect Cont.',auxiliaries:'would have been',complexity:'Modal+Perfect+Progressive+2 comps'},why:'Base(1) + 3 aux + modal + perfect + progressive + 2 comps = 6'},
+    {id:'vp30',type:'VP',text:'has been considered',score:5,data:{verbType:'Complex Transitive',transitivity:'Passive + OC',mainVerb:'consider',verbForm:'Present Perfect Passive',auxiliaries:'has been',complexity:'Passive + Perfect + OC'},why:'Base(1) + 2 aux + passive + perfect + OC = 5'},
+  ],
+  CP:[
+    {id:'cp1',type:'CP',text:'the campaign',score:2,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'campaign',extra:'Det: the | Mods: –',complexity:'Simple NP'},why:'DO base(2)'},
+    {id:'cp2',type:'CP',text:'several books',score:2,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'books',extra:'Det: several | Mods: –',complexity:'Quantifier + Noun'},why:'DO base(2), quantifier only'},
+    {id:'cp3',type:'CP',text:'several important books on linguistics',score:4,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'books',extra:'Det: several | Mods: important; on linguistics (PP)',complexity:'Quant+Adj+PP'},why:'DO(2)+adj(1)+PP(1)=4'},
+    {id:'cp4',type:'CP',text:'the paper that she submitted',score:5,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'paper',extra:'Det: the | Mods: that she submitted (RC)',complexity:'NP + RC'},why:'DO(2)+RC(2)+mod(1)=5'},
+    {id:'cp5',type:'CP',text:'what he said',score:4,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'–',extra:'Type: embedded interrogative',complexity:'Nominal Clause'},why:'DO(2)+embedded clause(2)=4'},
+    {id:'cp6',type:'CP',text:'that she had been lying',score:4,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'–',extra:'Type: finite that-clause',complexity:'That-Clause'},why:'DO(2)+embedded clause(2)=4'},
+    {id:'cp7',type:'CP',text:'to the students',score:2,data:{compType:'Indirect Object (IO)',function:'Recipient',head:'students',extra:'Prep: to | Det: the',complexity:'PP as IO'},why:'IO base(2)'},
+    {id:'cp8',type:'CP',text:'for her closest friend',score:3,data:{compType:'Indirect Object (IO)',function:'Beneficiary',head:'friend',extra:'Prep: for | Mods: her closest',complexity:'PP as IO + modifier'},why:'IO(2)+modifier(1)=3'},
+    {id:'cp9',type:'CP',text:'him',score:2,data:{compType:'Indirect Object (IO)',function:'Recipient',head:'him (pronoun)',extra:'Prep: – | Type: Pronoun IO',complexity:'Pronoun as IO'},why:'IO base(2)'},
+    {id:'cp10',type:'CP',text:'a true leader',score:3,data:{compType:'Subject Complement (SC)',function:'Renames subject',head:'leader',extra:'Det: a | Mods: true',complexity:'Det+Adj+Noun'},why:'SC(2)+adj(1)=3'},
+    {id:'cp11',type:'CP',text:'very happy',score:2,data:{compType:'Subject Complement (SC)',function:'Describes subject',head:'happy',extra:'Degree: very | Type: Adjectival',complexity:'Degree+Adj'},why:'SC base(2)'},
+    {id:'cp12',type:'CP',text:'the most qualified candidate in the department',score:5,data:{compType:'Subject Complement (SC)',function:'Renames subject',head:'candidate',extra:'Det: the most qualified | Mods: in the department (PP)',complexity:'Superlative+Noun+PP'},why:'SC(2)+adj(1)+PP(1)+superlative(1)=5'},
+    {id:'cp13',type:'CP',text:'Secretary of State',score:4,data:{compType:'Object Complement (OC)',function:'Renames object',head:'Secretary',extra:'Mods: of State (PP)',complexity:'NP+PP as OC'},why:'OC(3)+PP(1)=4'},
+    {id:'cp14',type:'CP',text:'the best solution available',score:4,data:{compType:'Object Complement (OC)',function:'Describes object',head:'solution',extra:'Det: the best | Mods: available (adj)',complexity:'NP+postmod adj'},why:'OC(3)+adj(1)=4'},
+    {id:'cp15',type:'CP',text:'James First Secretary',score:3,data:{compType:'Object Complement (OC)',function:'Appoints object',head:'Secretary',extra:'Name: James | Rank: First',complexity:'Proper Name+Title'},why:'OC base(3)'},
+    {id:'cp16',type:'CP',text:'in Asia',score:1,data:{compType:'Adverbial (Location)',function:'Indicates place',head:'Asia',extra:'Prep: in | Mods: –',complexity:'Simple PP'},why:'Simple PP(1)'},
+    {id:'cp17',type:'CP',text:'very carefully',score:2,data:{compType:'Adverbial (Manner)',function:'Modifies verb',head:'carefully',extra:'Degree: very | Type: AdvP',complexity:'Degree+Adverb'},why:'Adverbial(1)+degree(1)=2'},
+    {id:'cp18',type:'CP',text:'to the station',score:1,data:{compType:'Adverbial (Direction)',function:'Indicates destination',head:'station',extra:'Prep: to | Det: the',complexity:'PP directional'},why:'Simple PP(1)'},
+    {id:'cp19',type:'CP',text:'into the hotel',score:1,data:{compType:'Adverbial (Direction)',function:'Indicates movement',head:'hotel',extra:'Prep: into | Det: the',complexity:'PP of motion'},why:'Simple PP(1)'},
+    {id:'cp20',type:'CP',text:'against all expectations',score:2,data:{compType:'Adverbial (Concessive)',function:'Modifies clause',head:'expectations',extra:'Prep: against | Det: all',complexity:'PP+Quantifier'},why:'Adverbial(1)+quantifier(1)=2'},
+    {id:'cp21',type:'CP',text:'with great enthusiasm',score:2,data:{compType:'Adverbial (Manner)',function:'Modifies verb',head:'enthusiasm',extra:'Prep: with | Mods: great',complexity:'PP+Adj modifier'},why:'Adverbial(1)+adj(1)=2'},
+    {id:'cp22',type:'CP',text:'on the top shelf in the corner',score:4,data:{compType:'PP Complement',function:'Locative complement',head:'shelf',extra:'Prep: on | Mods: top; in the corner (PP)',complexity:'PP+nested PP'},why:'PP(1)+mod(1)+nested PP(1)+extra(1)=4'},
+    {id:'cp23',type:'CP',text:'whether they know the truth',score:4,data:{compType:'Indirect Question',function:'Object of verb',head:'–',extra:'Type: whether-clause',complexity:'Embedded Interrogative'},why:'DO(2)+clause(2)=4'},
+    {id:'cp24',type:'CP',text:'that there may be no survivors',score:5,data:{compType:'Complement Clause',function:'Object of verb',head:'–',extra:'Type: that-clause+modal',complexity:'Finite Clause+Modal'},why:'DO(2)+clause(2)+modal(1)=5'},
+    {id:'cp25',type:'CP',text:'to the community that supported them',score:6,data:{compType:'Most Complex Complement',function:'IO + RC',head:'community',extra:'Prep: to | Mods: that supported them (RC)',complexity:'IO+RC+PP'},why:'IO(2)+RC(2)+mods(2)=6'},
+    {id:'cp26',type:'CP',text:'the highly controversial environmental protection policy of the government',score:5,data:{compType:'Direct Object (DO)',function:'Object of verb',head:'policy',extra:'Premods: 4 | Postmod: of the government (PP)',complexity:'Complex NP as DO'},why:'DO(2)+premods+PP=5'},
+    {id:'cp27',type:'CP',text:'a very true and deeply honest leader',score:4,data:{compType:'Subject Complement (SC)',function:'Renames subject',head:'leader',extra:'Det: a | Mods: very true, deeply honest',complexity:'SC+Multiple Degree Mods'},why:'SC(2)+2 adj mods(1 each)=4'},
+    {id:'cp28',type:'CP',text:'a true leader of the entire community',score:4,data:{compType:'Subject Complement (SC)',function:'Renames subject',head:'leader',extra:'Det: a | Mods: true; of the entire community (PP)',complexity:'SC+Adj+PP'},why:'SC(2)+adj(1)+PP(1)=4'},
+    {id:'cp29',type:'CP',text:'him crossing the street',score:4,data:{compType:'Non-finite Complement',function:'Object + predicative',head:'crossing',extra:'Obj: him | Mods: the street',complexity:'AcI: NP + -ing'},why:'DO(2)+non-finite clause(2)=4'},
+    {id:'cp30',type:'CP',text:'her to go',score:3,data:{compType:'Non-finite Complement',function:'Object + to-inf',head:'go',extra:'Obj: her | Type: to-infinitive',complexity:'AcI: NP + to-inf'},why:'DO(2)+to-inf(1)=3'},
+  ]
+};
+
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function genCode(){return Math.random().toString(36).substring(2,6).toUpperCase();}
+
+// ── STATE ──
+let roomCode='';
+let gameState=null;
+
+// ── LISTENERS ──
+function listenGame(){
+  onValue(ref(db,`rooms/${roomCode}`), snap=>{
+    gameState=snap.val();
+    if(gameState) renderGame();
+  });
+}
+
+// ── START GAME ──
+window.startGame=async function(){
+  const names=[
+    document.getElementById('t0').value||'Equipe A',
+    document.getElementById('t1').value||'Equipe B',
+    document.getElementById('t2').value||'Equipe C',
+    document.getElementById('t3').value||'Equipe D',
+  ];
+  const cpt=parseInt(document.getElementById('cpt').value)||7;
+  const coinsInit=parseInt(document.getElementById('coins-init').value)||5;
+
+  roomCode=genCode();
+
+  const npDeck=shuffle(ALL_CARDS.NP);
+  const vpDeck=shuffle(ALL_CARDS.VP);
+  const cpDeck=shuffle(ALL_CARDS.CP);
+
+  const hands={};
+  for(let t=0;t<4;t++){
+    hands[t]=[];
+    for(let c=0;c<cpt;c++){
+      if(npDeck.length) hands[t].push(npDeck.pop());
+      if(vpDeck.length) hands[t].push(vpDeck.pop());
+      if(cpDeck.length) hands[t].push(cpDeck.pop());
+    }
+  }
+
+  const state={
+    roomCode,
+    teams:names,
+    coins:[coinsInit,coinsInit,coinsInit,coinsInit],
+    currentTurn:0,
+    mode:'normal',
+    duelTeams:[],
+    lockedTeams:[],
+    hands,
+    drawPile:{NP:npDeck,VP:vpDeck,CP:cpDeck},
+    playedCards:{0:null,1:null,2:null,3:null},
+    challengeResponses:{0:null,1:null,2:null,3:null},
+    log:[{msg:'Partida iniciada!',t:Date.now()}],
+    status:'playing'
+  };
+
+  await set(ref(db,`rooms/${roomCode}`),state);
+  listenGame();
+
+  document.getElementById('screen-setup').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+};
+
+window.nextTurn=async function(){
+  if(!gameState) return;
+  const next=(gameState.currentTurn+1)%4;
+  const log=[...gameState.log,{msg:`Vez da ${gameState.teams[next]}`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{
+    currentTurn:next,
+    mode:'normal',
+    duelTeams:[],
+    lockedTeams:[],
+    playedCards:{0:null,1:null,2:null,3:null},
+    challengeResponses:{0:null,1:null,2:null,3:null},
+    log
+  });
+};
+
+window.clearPlayed=async function(){
+  await update(ref(db,`rooms/${roomCode}`),{
+    playedCards:{0:null,1:null,2:null,3:null}
+  });
+};
+
+window.setMode=async function(mode){
+  await update(ref(db,`rooms/${roomCode}`),{mode,duelTeams:[],lockedTeams:[]});
+  if(mode==='prison'){
+    document.getElementById('prison-select').classList.add('show');
+    document.getElementById('challenge-panel').classList.remove('show');
+  } else if(mode==='challenge'){
+    document.getElementById('challenge-panel').classList.add('show');
+    document.getElementById('prison-select').classList.remove('show');
+    await update(ref(db,`rooms/${roomCode}`),{lockedTeams:[],challengeResponses:{0:null,1:null,2:null,3:null}});
+  } else {
+    document.getElementById('prison-select').classList.remove('show');
+    document.getElementById('challenge-panel').classList.remove('show');
+    await update(ref(db,`rooms/${roomCode}`),{lockedTeams:[]});
+  }
+};
+
+let selectedDuelTeams=[];
+window.toggleDuelTeam=function(idx){
+  if(selectedDuelTeams.includes(idx)){
+    selectedDuelTeams=selectedDuelTeams.filter(t=>t!==idx);
+  } else {
+    if(selectedDuelTeams.length<2) selectedDuelTeams.push(idx);
+  }
+  document.querySelectorAll('.duel-team-btn').forEach((btn,i)=>{
+    btn.classList.toggle('selected', selectedDuelTeams.includes(i));
+  });
+};
+
+window.startDuel=async function(){
+  if(selectedDuelTeams.length!==2){alert('Selecione exatamente 2 equipes!');return;}
+  const locked=[0,1,2,3].filter(t=>!selectedDuelTeams.includes(t));
+  const log=[...gameState.log,{msg:`Duelo: ${gameState.teams[selectedDuelTeams[0]]} vs ${gameState.teams[selectedDuelTeams[1]]}`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{duelTeams:selectedDuelTeams,lockedTeams:locked,log});
+};
+
+window.adjustCoin=async function(ti,delta){
+  if(!gameState) return;
+  const coins=[...gameState.coins];
+  coins[ti]=Math.max(0,coins[ti]+delta);
+  await update(ref(db,`rooms/${roomCode}`),{coins});
+};
+
+window.resetGame=function(){
+  if(confirm('Reiniciar?')){
+    document.getElementById('screen-game').classList.remove('active');
+    document.getElementById('screen-setup').classList.add('active');
+  }
+};
+
+// Grant winner coins + discard loser
+window.grantWinner=async function(winnerIdx){
+  if(!gameState) return;
+  const coins=[...gameState.coins];
+  const mode=gameState.mode;
+  const bonus=mode==='challenge'?3:2;
+  coins[winnerIdx]+=bonus;
+  const log=[...gameState.log,{msg:`🥇 ${gameState.teams[winnerIdx]} ganhou +${bonus} moedas!`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{coins,log});
+};
+
+window.discardPlayedCard=async function(teamIdx){
+  if(!gameState) return;
+  const card=gameState.playedCards[teamIdx];
+  if(!card) return;
+  // Remove from hand too
+  const hand=(gameState.hands[teamIdx]||[]).filter(c=>c.id!==card.id);
+  const log=[...gameState.log,{msg:`${gameState.teams[teamIdx]} descartou: "${card.text}"`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{
+    [`hands/${teamIdx}`]:hand,
+    [`playedCards/${teamIdx}`]:null,
+    log
+  });
+};
+
+// ── RENDER ──
+function renderGame(){
+  if(!gameState) return;
+  document.getElementById('room-code-display').textContent=gameState.roomCode||roomCode;
+  document.getElementById('turn-name').textContent=gameState.teams[gameState.currentTurn];
+
+  // Pile counts
+  const np=gameState.drawPile?.NP||[];
+  const vp=gameState.drawPile?.VP||[];
+  const cp=gameState.drawPile?.CP||[];
+  document.getElementById('pile-np').textContent=Array.isArray(np)?np.length:Object.keys(np).length;
+  document.getElementById('pile-vp').textContent=Array.isArray(vp)?vp.length:Object.keys(vp).length;
+  document.getElementById('pile-cp').textContent=Array.isArray(cp)?cp.length:Object.keys(cp).length;
+
+  // Mode buttons
+  ['normal','prison','challenge'].forEach(m=>{
+    document.getElementById(`mode-${m}`).classList.toggle('active-mode',gameState.mode===m);
+  });
+  if(gameState.mode==='prison') document.getElementById('prison-select').classList.add('show');
+  else document.getElementById('prison-select').classList.remove('show');
+  if(gameState.mode==='challenge') document.getElementById('challenge-panel').classList.add('show');
+  else document.getElementById('challenge-panel').classList.remove('show');
+
+  // Duel team buttons
+  const duelBtns=document.getElementById('duel-teams-btns');
+  duelBtns.innerHTML=gameState.teams.map((name,i)=>
+    `<div class="duel-team-btn ${(gameState.duelTeams||[]).includes(i)?'selected':''}" onclick="toggleDuelTeam(${i})">${name}</div>`
+  ).join('');
+
+  // Coins
+  const cg=document.getElementById('coins-grid');
+  cg.innerHTML=gameState.teams.map((name,i)=>`
+    <div class="coin-card ${i===gameState.currentTurn?'active-turn':''} ${(gameState.lockedTeams||[]).includes(i)?'locked':''}">
+      <div class="cname">${name}</div>
+      <div class="cval">${gameState.coins[i]}</div>
+      <div class="clabel">Clause Coins</div>
+      <div class="coin-btns">
+        <button class="cbtn m" onclick="adjustCoin(${i},-1)">−</button>
+        <button class="cbtn p" onclick="adjustCoin(${i},+1)">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Played cards
+  const pg=document.getElementById('played-grid');
+  pg.innerHTML=gameState.teams.map((name,i)=>{
+    const card=gameState.playedCards?.[i];
+    const locked=(gameState.lockedTeams||[]).includes(i);
+    const typeColors={NP:'var(--blue-light)',VP:'var(--red-light)',CP:'var(--green-light)'};
+    return `
+      <div class="played-slot ${card?'has-card':''} ${locked?'locked-slot':''}">
+        <div class="slot-team">${name}</div>
+        ${card?`
+          <div class="played-card" onclick="openModal('${JSON.stringify(card).replace(/'/g,"&#39;")}')">
+            <span class="pc-type ${card.type}">${card.type}</span>
+            <div class="pc-text">${card.text}</div>
+            <span class="pc-score">${card.score}</span>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">
+            <button class="btn sm gold" onclick="grantWinner(${i})" style="padding:4px 8px;font-size:0.65rem;">🥇 +Moedas</button>
+            <button class="btn sm red" onclick="discardPlayedCard(${i})" style="padding:4px 8px;font-size:0.65rem;">✕ Descartar</button>
+          </div>
+        `:`<div class="slot-empty">${locked?'🔒 Bloqueada':'Aguardando...'}</div>`}
+      </div>
+    `;
+  }).join('');
+
+  // Challenge responses
+  const cr=document.getElementById('challenge-responses');
+  if(cr){
+    cr.innerHTML=gameState.teams.map((name,i)=>{
+      const resp=gameState.challengeResponses?.[i];
+      return `
+        <div class="challenge-response">
+          <div class="cr-team">${name}</div>
+          <div class="cr-sentence">${resp?.sentence||'<em style="color:var(--muted)">Montando frase...</em>'}</div>
+          ${resp?.cards?.length?`<div class="cr-cards">${resp.cards.map(c=>`<span class="cr-card-tag ${c.type}">${c.type}: ${c.text}</span>`).join('')}</div>`:''}
+          ${resp?`<div class="cr-actions">
+            <button class="btn sm gold" onclick="grantWinner(${i})" style="font-size:0.65rem;padding:4px 8px;">🥇 +3 Moedas</button>
+            <button class="btn sm ghost" onclick="discardChallengeCards(${i})" style="font-size:0.65rem;padding:4px 8px;">✕ Descartar cartas</button>
+          </div>`:''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Log
+  const logList=document.getElementById('log-list');
+  const logs=(gameState.log||[]).slice().reverse().slice(0,20);
+  logList.innerHTML=logs.map(l=>{
+    const t=l.t?new Date(l.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    return `<div class="log-item">${t} — ${l.msg}</div>`;
+  }).join('');
+}
+
+window.discardChallengeCards=async function(teamIdx){
+  if(!gameState) return;
+  const resp=gameState.challengeResponses?.[teamIdx];
+  if(!resp?.cards) return;
+  let hand=[...(gameState.hands[teamIdx]||[])];
+  resp.cards.forEach(rc=>{hand=hand.filter(c=>c.id!==rc.id);});
+  const log=[...gameState.log,{msg:`${gameState.teams[teamIdx]} descartou cartas do desafio`,t:Date.now()}];
+  await update(ref(db,`rooms/${roomCode}`),{[`hands/${teamIdx}`]:hand,log});
+};
+
+window.openModal=function(cardJson){
+  let card;
+  try{ card=typeof cardJson==='string'?JSON.parse(cardJson.replace(/&#39;/g,"'")):cardJson; }catch(e){return;}
+  let rows='';
+  if(card.data) Object.entries(card.data).forEach(([k,v])=>{
+    const label=k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+    rows+=`<tr><td>${label}:</td><td>${v}</td></tr>`;
+  });
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-type-badge ${card.type}">${card.type==='NP'?'SUBJECT':card.type==='VP'?'VERB':'COMPLEMENT'} CARD</div>
+    <div class="modal-phrase">${card.text}</div>
+    <table class="modal-table">${rows}</table>
+    <div class="modal-score-bar">
+      <div class="modal-score-num">${card.score}</div>
+      <div><div class="modal-score-lbl">Complexity Score</div><div class="modal-score-why">${card.why||''}</div></div>
+    </div>
+  `;
+  document.getElementById('card-modal').classList.add('open');
+};
+window.closeModal=function(){document.getElementById('card-modal').classList.remove('open');};
+</script>
+</body>
+</html>
